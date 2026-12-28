@@ -31,3 +31,16 @@ html > body[data-scroll-locked] {
 ::selection {
   background: color-mix(in oklch, var(--color-fd-primary) 20%, transparent);
 }
+
+.pele {
+  --pele-font: inherit;
+  --pele-font-mono: var(--font-mono);
+  --pele-bg: var(--color-fd-background);
+  --pele-fg: var(--color-fd-foreground);
+  --pele-muted: var(--color-fd-muted-foreground);
+  --pele-line: var(--color-fd-muted-foreground);
+  --pele-surface: var(--color-fd-card);
+  --pele-surface-alt: var(--color-fd-secondary);
+  --pele-border: var(--color-fd-border);
+  --pele-accent: var(--color-fd-primary);
+}

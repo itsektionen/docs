@@ -83,6 +83,13 @@ You can find more detailed guides for the different diagram types on the
 official [Mermaid Docs](https://mermaid.ai/open-source/syntax/flowchart.html),
 but this will be a quick rundown.
 
+<CalloutExt type="details" title="Diagram restrictions">
+  Our documentation uses the [Pele](https://pele.run/) renderer. It supports
+  Mermaid syntax, with its own layout and visual style. Quote edge labels that
+  contain punctuation such as parentheses, and test the diagram on the docs site
+  directly.
+</CalloutExt>
+
 Mermaid diagrams can be created using special `mermaid` codeblocks.
 
 ````mdx
@@ -132,7 +139,7 @@ flowchart LR
 
 <MermaidPreview chart={chartShapes} />
 
-There's also a bunch of other fancy stuff you can do with 
+There's also a bunch of other fancy stuff you can do with
 connecting multiple nodes, using different connection styles, etc.
 Be sure to check the Mermaid documentation.
 

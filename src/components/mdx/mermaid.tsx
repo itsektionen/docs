@@ -1,68 +1,65 @@
-"use client";
-
-import { CodeBlock, Pre } from "fumadocs-ui/components/codeblock";
+import { render, type RenderResult } from "pele";
+import { useId } from "react";
 import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
+import { CodeBlock, Pre } from "fumadocs-ui/components/codeblock";
 import { Tab, Tabs } from "fumadocs-ui/components/tabs";
-import { useTheme } from "next-themes";
-import { Suspense, use, useId, useSyncExternalStore } from "react";
 
-const cache = new Map<string, Promise<unknown>>();
-function cachePromise<T>(
-  key: string,
-  setPromise: () => Promise<T>
-): Promise<T> {
-  const cached = cache.get(key);
-  if (cached) return cached as Promise<T>;
-  const promise = setPromise();
-  cache.set(key, promise);
-  return promise;
+function svgIdPrefix(id: string): string {
+  const cleaned = id.replace(/[^a-zA-Z0-9_-]/g, "");
+  return cleaned || "mermaid";
 }
 
-function MermaidContent({ chart }: { chart: string }) {
-  const id = useId();
-  const { resolvedTheme } = useTheme();
-  const { default: mermaid } = use(
-    cachePromise("mermaid", () => import("mermaid"))
-  );
-
-  mermaid.initialize({
-    startOnLoad: false,
-    securityLevel: "loose",
-    fontFamily: "inherit",
-    theme: resolvedTheme === "dark" ? "dark" : "default",
-  });
-
-  const { svg, bindFunctions } = use(
-    cachePromise(`${chart}-${resolvedTheme}`, () => mermaid.render(id, chart))
-  );
-
-  return (
-    <div
-      ref={(element) => {
-        if (element) bindFunctions?.(element);
-      }}
-      className="flex justify-center overflow-x-auto [&_svg]:h-auto [&_svg]:max-w-full"
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
-  );
-}
-
-function DiagramFallback() {
-  return (
-    <div className="flex justify-center items-center min-h-50 text-fd-muted-foreground border-2 bg-fd-card">
-      Loading graph...
-    </div>
-  );
+function getMermaidSvg(
+  chart: string,
+  idPrefix: string
+): { wide: RenderResult; narrow: RenderResult } | { error: Error } {
+  try {
+    const wide = render(chart, { idPrefix });
+    const narrow = render(chart, {
+      idPrefix: `${idPrefix}narrow`,
+      maxWidth: 320,
+    });
+    return { wide, narrow };
+  } catch (error) {
+    return { error: error instanceof Error ? error : new Error(String(error)) };
+  }
 }
 
 export function Mermaid({ chart }: { chart: string }) {
-  const isClient = useSyncExternalStore(
-    () => () => {},
-    () => true, // Client
-    () => false // server
+  const result = getMermaidSvg(chart, svgIdPrefix(useId()));
+
+  if ("error" in result) {
+    console.error("Failed to render Mermaid diagram:", result.error);
+    return (
+      <CodeBlock title={`Mermaid Error: ${result.error.message}`}>
+        <Pre>{chart}</Pre>
+      </CodeBlock>
+    );
+  }
+
+  const { wide, narrow } = result;
+
+  if (narrow.width >= wide.width) {
+    return (
+      <div
+        className="flex justify-center overflow-x-auto [&_svg]:max-w-full [&_svg]:h-auto"
+        dangerouslySetInnerHTML={{ __html: wide.svg }}
+      />
+    );
+  }
+
+  return (
+    <div className="@container flex justify-center overflow-x-auto [&_svg]:max-w-full [&_svg]:h-auto">
+      <div
+        className="@max-[600px]:hidden"
+        dangerouslySetInnerHTML={{ __html: wide.svg }}
+      />
+      <div
+        className="@min-[600px]:hidden"
+        dangerouslySetInnerHTML={{ __html: narrow.svg }}
+      />
+    </div>
   );
-  if (!isClient) return <DiagramFallback />;
-  return <MermaidContent chart={chart} />;
 }
 
 export function MermaidPreview({ chart }: { chart: string }) {
