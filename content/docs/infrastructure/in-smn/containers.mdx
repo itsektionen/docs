@@ -35,36 +35,37 @@ If you change a `docker-compose.yml` file, you can run `docker compose up -d` in
 We use GitHub Actions to automatically build, push, pull, and restart containers
 on the server whenever changes are made to a project repository's main branch.
 
-Since we pretty much always do the same thing, we have a workflow that is reused.
-This workflow is called "Andesite"
+Since this is pretty much always the same across repositories, we have a reusable workflow called [Andesite](./andesite.mdx) maintained centrally.
 
-## Setting up a new deployment
+### Setting up a new deployment
 
 <Steps>
 <Step>
-Go to `/home/deploy` and run `sudo rhyolite new andesite [deploy-dir]`, replacing deploy-dir with the name you want.
-</Step>
-<Step>
-The rhyolite command printed out a token, add this a repository action secret on github with the name `RHYOLITE_TOKEN`.
-
+Go to `/home/deploy/` and run `sudo rhyolite new andesite <deploy-dir>`, replacing `<deploy-dir>` with the name of the folder you want to create. 
+Copy the token the command prints out.
 If you need to see it again, it is stored in `/home/deploy/[deploy-dir]/.rhyolite.yaml`
 </Step>
 <Step>
-Add in the missing info in `/home/deploy/[deploy-dir]/docker-compose.yaml`
+Add the token as a [repository action secret](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets#creating-secrets-for-a-repository) on GitHub with the name `RHYOLITE_TOKEN`.
 </Step>
 <Step>
-Copy the [workflow template](https://github.com/itsektionen/andesite) and configure it as detailed in its README.
+Fill in the missing info in `/home/deploy/<deploy-dir>/docker-compose.yaml`.
 </Step>
 <Step>
-Push it to Github and it should work!
+Copy the workflow template and configure it as detailed in the [Andesite README](https://github.com/itsektionen/andesite).
+</Step>
+<Step>
+Push it to Github and your deployment should start!
 </Step>
 </Steps>
 
-## Setting up deployment for an existing service
+### Setting up deployment for an existing service
 
 <Steps>
 <Step>
-Go to `/home/deploy/[deploy-dir]` and run `rhyolite preset docker`
+Go to `/home/deploy/<deploy-dir>/` and run `rhyolite preset docker`
+Copy the token the command prints out.
+If you need to see it again, it is stored in `/home/deploy/[deploy-dir]/.rhyolite.yaml`
 </Step>
 <Step>
 The rhyolite command printed out a token, add this a repository action secret on github with the name `RHYOLITE_TOKEN`.
@@ -72,10 +73,10 @@ The rhyolite command printed out a token, add this a repository action secret on
 If you need to see it again, it is stored in `/home/deploy/[deploy-dir]/.rhyolite.yaml`
 </Step>
 <Step>
-Copy the [workflow template](https://github.com/itsektionen/andesite) and configure it as detailed in its README.
+Copy the workflow template and configure it as detailed in the [Andesite README](https://github.com/itsektionen/andesite).
 </Step>
 <Step>
-Push it to Github and it should work!
+Push it to Github and your deployment should start!
 </Step>
 </Steps>
 
@@ -84,7 +85,7 @@ Push it to Github and it should work!
 <Cards>
   <Card
     title="Andesite"
-    description="Github actions simplified"
+    description="GitHub Actions simplified"
     href="./andesite"
   />
   <Card
